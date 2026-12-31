@@ -135,31 +135,15 @@ int main(int argc, char** argv) {
     
     Shader shaderProgramYellow("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
 
-    //Multiple Cubes
-    glm::vec3 cubePositions[] = {
-        glm::vec3(0.0f,  0.0f,  0.0f),
-        glm::vec3(2.0f,  5.0f, -15.0f),
-        glm::vec3(-1.5f, -2.2f, -2.5f),
-        glm::vec3(-3.8f, -2.0f, -12.3f),
-        glm::vec3(2.4f, -0.4f, -3.5f),
-        glm::vec3(-1.7f,  3.0f, -7.5f),
-        glm::vec3(1.3f, -2.0f, -2.5f),
-        glm::vec3(1.5f,  2.0f, -2.5f),
-        glm::vec3(1.5f,  0.2f, -1.5f),
-        glm::vec3(-1.3f,  1.0f, -1.5f)
-    };
-
     // Initialize game objects
     std::vector<GameObject> gameObjects;
-    for (unsigned int i = 0; i < 10; i++) {
+    for (unsigned int i = 0; i < 1000; i++) {
         GameObject obj;
         obj.mesh = &cubeMesh;
         obj.texture = (i % 2 == 0) ? &texture1 : &texture2;
-        obj.position = cubePositions[i];
+        obj.position = glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50);
         gameObjects.push_back(obj);
     }
-
-    
 
     //Game Loop
     while (!glfwWindowShouldClose(window.getWindow()))
@@ -177,6 +161,9 @@ int main(int argc, char** argv) {
         if (window.imguiVisible) {
             ImGui::Begin("Debug Info");
             ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
+            ImGui::Text("OpenGL Version: %s", glGetString(GL_VERSION));
+            ImGui::Text("Renderer: %s", glGetString(GL_RENDERER));
+            ImGui::Text("Vendor: %s", glGetString(GL_VENDOR));
             ImGui::End();
         }
 
