@@ -11,11 +11,13 @@
 class Window
 {
     public:
+
+        bool imguiVisible = false;
+
         //Constructor
         Window();
 
         //Methods
-
         void processInput();
         GLFWwindow* getWindow();
         const Camera& getCamera();
@@ -23,9 +25,10 @@ class Window
         int getWindowHeight();
         float getAspectRatio();
 
-
     private:
+        bool f1WasPressed = false;
         GLFWwindow* generateWindow();
+        
 };
 
 

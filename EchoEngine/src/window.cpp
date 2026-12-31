@@ -8,8 +8,8 @@
 GLFWwindow* window = nullptr;
 
 // Default Resolution
-const unsigned int SCR_WIDTH = 800;
-const unsigned int SCR_HEIGHT = 600;
+const unsigned int SCR_WIDTH = 1280;
+const unsigned int SCR_HEIGHT = 800;
 
 //Timing
 float deltaTime = 0.0f;	// Time between current frame and last frame
@@ -20,8 +20,7 @@ Camera camera = Camera(glm::vec3(0.0f, 0.0f, 3.0f));
 float lastX = SCR_WIDTH / 2.0f;
 float lastY = SCR_HEIGHT / 2.0f;
 bool firstMouse = true;
-
-
+    
 Window::Window() {
     this->generateWindow();
 }
@@ -74,6 +73,16 @@ void Window::processInput() {
         camera.ProcessKeyboard(LEFT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
         camera.ProcessKeyboard(RIGHT, deltaTime);
+
+    // Toggle ImGui visibility with F1 key
+    bool f1NowPressed = glfwGetKey(window, GLFW_KEY_F1) == GLFW_PRESS;
+    if (f1NowPressed && !f1WasPressed) {
+        this->imguiVisible = !this->imguiVisible;
+        glfwSetInputMode(window, GLFW_CURSOR, this->imguiVisible ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_DISABLED);
+        camera.cameraLocked = this->imguiVisible;
+        firstMouse = true;
+    }
+    f1WasPressed = f1NowPressed;
 }
 
 GLFWwindow* Window::generateWindow() {
@@ -85,9 +94,11 @@ GLFWwindow* Window::generateWindow() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); //This is required for macos
+    
 
 
     window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "EchoEngine", NULL, NULL); //This will instanciate the window
+
 
     if (window == NULL) //Check if window was created successfull
     {
@@ -95,9 +106,9 @@ GLFWwindow* Window::generateWindow() {
         glfwTerminate();
         return NULL;
     }
+
     glfwMakeContextCurrent(window); //This will tell opengl to make the context of the window the main one on the current thread
-
-
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     //Initialized Glad
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))

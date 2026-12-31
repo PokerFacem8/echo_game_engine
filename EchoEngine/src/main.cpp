@@ -174,9 +174,11 @@ int main(int argc, char** argv) {
         ImGui::NewFrame();
 
         // Create ImGui windows
-        ImGui::Begin("Debug Info");
-        ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
-        ImGui::End();
+        if (window.imguiVisible) {
+            ImGui::Begin("Debug Info");
+            ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
+            ImGui::End();
+        }
 
         //Rendering Commands
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //Set the color that opengl will use to clear the color buffer
