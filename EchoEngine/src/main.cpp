@@ -11,23 +11,13 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
+#include <mesh.h>
 
 
 
 
 
-void getFramesPerSecond(double lastTime, int nbFrames) {
 
-    // Measure speed
-    double currentTime = glfwGetTime();
-    nbFrames++;
-    if (currentTime - lastTime >= 1.0) { // If last prinf() was more than 1 sec ago
-        // printf and reset timer
-        std::cout << "%f ms/frame\n" << 1000.0 / double(nbFrames) << std::endl;
-        nbFrames = 0;
-        lastTime += 1.0;
-    }
-}
 
 
 
@@ -36,14 +26,10 @@ int main(int argc, char** argv) {
     //Create Window 
     Window window = Window();
 
-    // Enable depth testing (required for 3D)
-    glEnable(GL_DEPTH_TEST);
-
     // Initialize ImGui AFTER creating window and OpenGL context
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO(); (void)io;
-    
+        
     // Setup ImGui style
     ImGui::StyleColorsDark();
     
@@ -99,6 +85,30 @@ int main(int argc, char** argv) {
         -0.5f,  0.5f, -0.5f,  0.0f, 1.0f
     };
 
+    std::vector<Vertex> cube;
+    for (int i = 0; i < sizeof(vertices) / sizeof(float); i += 5)
+    {
+        Vertex v;
+
+        // Position
+        v.Position = glm::vec3(
+            vertices[i + 0],
+            vertices[i + 1],
+            vertices[i + 2]
+        );
+
+        // Missing normals → set zero for now
+        v.Normal = glm::vec3(0.0f, 0.0f, 0.0f);
+
+        // Texture coordinates
+        v.TexCoords = glm::vec2(
+            vertices[i + 3],
+            vertices[i + 4]
+        );
+
+        cube.push_back(v);
+    }
+
 
 
     
@@ -125,33 +135,10 @@ int main(int argc, char** argv) {
     texture2.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     texture2.setTextureData("assets/awesomeface.png", GL_RGBA);
 
-
-
-    //Generate VAO (Vertex Array Object) & VBO (Vertex Buffer Object)
-    unsigned int VBO, VAO;//, EBOs[2];
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    //glGenBuffers(2, EBOs);
-
-
-    //firstQuad
-    glBindVertexArray(VAO);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBOs[0]);
-    //glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)0); //Pos
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void*)(3 * sizeof(float))); //Texture
-    glEnableVertexAttribArray(1);
-
-    glBindVertexArray(0);
-
+  
+    Mesh cubeMesh = Mesh(cube, std::vector<unsigned int>());
+    
     Shader shaderProgramYellow("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
-
-    float currentMix = 0.2f;
-
 
     //Multiple Cubes
     glm::vec3 cubePositions[] = {
@@ -167,15 +154,14 @@ int main(int argc, char** argv) {
         glm::vec3(-1.3f,  1.0f, -1.5f)
     };
 
-    double lastTime = glfwGetTime();
-    int nbFrames = 0;
+    
 
     //Game Loop
     while (!glfwWindowShouldClose(window.getWindow()))
     {
    
         //Input
-        window.processInput(shaderProgramYellow);
+        window.processInput();
 
         // Start ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
@@ -184,22 +170,12 @@ int main(int argc, char** argv) {
 
         // Create ImGui windows
         ImGui::Begin("Debug Info");
-        ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 
-                    1000.0f / ImGui::GetIO().Framerate, 
-                    ImGui::GetIO().Framerate);
+        ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
         ImGui::End();
-
-        // Your existing rendering code...
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        //Cound FPSs
-        getFramesPerSecond(lastTime, nbFrames);
 
         //Rendering Commands
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //Set the color that opengl will use to clear the color buffer
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //Clear the color buffer
-
 
         // make sure to initialize matrix to identity matrix first
         glm::mat4 view = glm::mat4(1.0f);
@@ -210,10 +186,7 @@ int main(int argc, char** argv) {
         //view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
         view = window.getCamera().GetViewMatrix();
 
-
-
-        projection = glm::perspective(glm::radians(45.0f), (float)window.getWindowWidth() / (float)window.getWindowHeight(), 0.1f, 100.0f);
-
+        projection = glm::perspective(glm::radians(45.0f), window.getAspectRatio(), 0.1f, 100.0f);
 
         // draw our first triangle
         //User Shader Program
@@ -233,7 +206,7 @@ int main(int argc, char** argv) {
         
 
         //Bind Vertex Array Object
-        glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
+        //glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
 
         for (unsigned int i = 0; i < 10; i++)
         {
@@ -244,7 +217,7 @@ int main(int argc, char** argv) {
                 model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 0.3f, 0.5f));
             }
             shaderProgramYellow.setMat4("model", model);
-            glDrawArrays(GL_TRIANGLES, 0, 36);
+            cubeMesh.Draw();
         }
 
 
@@ -292,10 +265,11 @@ int main(int argc, char** argv) {
 
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
+    //glDeleteVertexArrays(1, &VAO);
+    //glDeleteBuffers(1, &VBO);
     //glDeleteBuffers(2, EBOs);
     shaderProgramYellow.deleteShader();
+    cubeMesh.deleteMesh();
 
     glfwTerminate(); //Clean all GLFW allocated resources
     return 0;

@@ -4,7 +4,8 @@
             "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/**",
-                "${workspaceFolder}/EchoEngine/external/**"
+                "${workspaceFolder}/EchoEngine/external/**",
+                "${workspaceFolder}/EchoEngine/src"
             ],
             "defines": [
                 "_DEBUG",

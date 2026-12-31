@@ -44,6 +44,7 @@ set(SOURCES
     src/shader.cpp
     src/texture.cpp
     src/window.cpp
+    src/mesh.cpp
 )
 
 set(HEADERS

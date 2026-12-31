@@ -3,10 +3,9 @@
 #include <GLFW/glfw3.h>
 #include <window.h>
 #include <camera.h>
-#include <shader.h>
 
 //Window
-GLFWwindow* window;
+GLFWwindow* window = nullptr;
 
 // Default Resolution
 const unsigned int SCR_WIDTH = 800;
@@ -24,17 +23,17 @@ bool firstMouse = true;
 
 
 Window::Window() {
-    generateWindow();
+    this->generateWindow();
 }
 
 /**This function will ajust the viewport based on the resize of the window */
-void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+void win_framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);
 }
 
 // glfw: whenever the mouse moves, this callback is called
 // -------------------------------------------------------
-void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
+void win_mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 {
     float xpos = static_cast<float>(xposIn);
     float ypos = static_cast<float>(yposIn);
@@ -58,7 +57,7 @@ void mouse_callback(GLFWwindow* window, double xposIn, double yposIn)
 /**
 This function will wait for a input
 */
-void Window::processInput(Shader shader) {
+void Window::processInput() {
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) { //If we press ESC the window should close
         glfwSetWindowShouldClose(window, true); //Set the should close state to true
     }
@@ -67,7 +66,6 @@ void Window::processInput(Shader shader) {
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
 
-    float cameraSpeed = 2.5f * deltaTime;// adjust accordingly
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
         camera.ProcessKeyboard(FORWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
@@ -89,7 +87,7 @@ GLFWwindow* Window::generateWindow() {
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE); //This is required for macos
 
 
-    window = glfwCreateWindow(800, 600, "EchoEngine", NULL, NULL); //This will instanciate the window
+    window = glfwCreateWindow(SCR_WIDTH, SCR_HEIGHT, "EchoEngine", NULL, NULL); //This will instanciate the window
 
     if (window == NULL) //Check if window was created successfull
     {
@@ -108,37 +106,43 @@ GLFWwindow* Window::generateWindow() {
         return NULL;
     }
 
-    glViewport(0, 0, 800, 600);//This will create the viewport for our main window
+    glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);//This will create the viewport for our main window
 
     //Every window resize we execute the framebuffer_size_callback function
-    glfwSetFramebufferSizeCallback(window, (GLFWframebuffersizefun) framebuffer_size_callback);
-    glfwSetCursorPosCallback(window, (GLFWcursorposfun) mouse_callback);
+    glfwSetFramebufferSizeCallback(window, (GLFWframebuffersizefun) win_framebuffer_size_callback);
+    glfwSetCursorPosCallback(window, (GLFWcursorposfun) win_mouse_callback);
 
     //Enable Depth Buffer
     glEnable(GL_DEPTH_TEST);
-}
 
+    return window;
+}
 
 GLFWwindow* Window::getWindow() {
     return window;
 }
 
-Camera Window::getCamera() {
+const Camera& Window::getCamera() {
     return camera;
 }
 
-int  Window::getWindowWidth() {
-    return SCR_WIDTH;
+int Window::getWindowWidth() {
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    return width;
 }
 
-int  Window::getWindowHeight() {
-    return SCR_HEIGHT;
+int Window::getWindowHeight() {
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    return height;
 }
 
-
-
-
-
+float Window::getAspectRatio() {
+    int width, height;
+    glfwGetFramebufferSize(window, &width, &height);
+    return static_cast<float>(width) / static_cast<float>(height);
+}
 
 
 
