@@ -12,7 +12,7 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <mesh.h>
-
+#include <game_object.h>
 
 
 
@@ -116,15 +116,10 @@ int main(int argc, char** argv) {
 
     //TEXTURES 1
     Texture texture1 = Texture();
-    // set the texture wrapping/filtering options (on the currently bound texture object)
-
     texture1.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
     texture1.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
-    //Upscale e downscale texture 
     texture1.setTextureOption(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     texture1.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    
-    //Load Data
     texture1.setTextureData("assets/container.jpg", GL_RGB);
 
     //TEXTURES 2
@@ -154,6 +149,16 @@ int main(int argc, char** argv) {
         glm::vec3(-1.3f,  1.0f, -1.5f)
     };
 
+    // Initialize game objects
+    std::vector<GameObject> gameObjects;
+    for (unsigned int i = 0; i < 10; i++) {
+        GameObject obj;
+        obj.mesh = &cubeMesh;
+        obj.texture = (i % 2 == 0) ? &texture1 : &texture2;
+        obj.position = cubePositions[i];
+        gameObjects.push_back(obj);
+    }
+
     
 
     //Game Loop
@@ -181,14 +186,10 @@ int main(int argc, char** argv) {
         glm::mat4 view = glm::mat4(1.0f);
         glm::mat4 projection = glm::mat4(1.0f);
 
-
-        //Camera / View
-        //view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
+        //Camera / View / Projection setup
         view = window.getCamera().GetViewMatrix();
-
         projection = glm::perspective(glm::radians(45.0f), window.getAspectRatio(), 0.1f, 100.0f);
 
-        // draw our first triangle
         //User Shader Program
         shaderProgramYellow.use();
         shaderProgramYellow.setFloat("mixValue", sin(glfwGetTime()));
@@ -197,51 +198,26 @@ int main(int argc, char** argv) {
         shaderProgramYellow.setMat4("view", view);
         shaderProgramYellow.setMat4("projection", projection);
 
-        // bind textures on corresponding texture units
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, texture1.getTextureId());
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, texture2.getTextureId());
-
-        
-
-        //Bind Vertex Array Object
-        //glBindVertexArray(VAO); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
-
-        for (unsigned int i = 0; i < 10; i++)
+        for (unsigned int i = 0; i < gameObjects.size(); i++)
         {
-            // make sure to initialize matrix to identity matrix first
+            GameObject& obj = gameObjects[i];
+
+
             glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, cubePositions[i]);
+            model = glm::translate(model, obj.position);
             if (i % 3 == 0) {
                 model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 0.3f, 0.5f));
             }
             shaderProgramYellow.setMat4("model", model);
-            cubeMesh.Draw();
+
+            // Bind textures for this object if needed
+            obj.texture->bind(0);
+            //glActiveTexture(GL_TEXTURE1);
+            //glBindTexture(GL_TEXTURE_2D, texture2.getTextureId());
+
+
+            obj.mesh->Draw();
         }
-
-
-
-        //Draw Quad
-        //glDrawArrays(GL_TRIANGLES, 0, 36);
-
-
-
-        /*float timeValue = glfwGetTime();
-        float yellowValue = (sin(timeValue) / 2.0f) + 0.5f;
-
-        float vec4[] = {
-            yellowValue, yellowValue, 0.0f, 1.0f
-        };
-
-        shaderProgramYellow.use();
-        shaderProgramYellow.setVec4("ourColor", vec4);
-        shaderProgramYellow.setFloat("offSet", 0.0f);
-
-        //Bind Vertex Array Object
-        glBindVertexArray(VAOs[1]); // seeing as we only have a single VAO there's no need to bind it every time, but we'll do so to keep things a bit more organized
-        //Draw Triangles
-        glDrawArrays(GL_TRIANGLES, 0, 3);*/
 
         // Render ImGui (do this LAST, after your 3D rendering)
         ImGui::Render();
@@ -263,11 +239,9 @@ int main(int argc, char** argv) {
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
-    // optional: de-allocate all resources once they've outlived their purpose:
-    // ------------------------------------------------------------------------
-    //glDeleteVertexArrays(1, &VAO);
-    //glDeleteBuffers(1, &VBO);
-    //glDeleteBuffers(2, EBOs);
+    // Delete shader and mesh resources
+    texture1.deleteTexture();
+    texture2.deleteTexture();
     shaderProgramYellow.deleteShader();
     cubeMesh.deleteMesh();
 

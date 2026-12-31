@@ -8,30 +8,14 @@
 Texture::Texture()
 {
     glGenTextures(1, &TEXTURE_ID);
-    glBindTexture(GL_TEXTURE_2D, TEXTURE_ID);
     WIDTH = 0;
     HEIGHT = 0;
     NR_CHANNELS = 0;
 }
 
-void Texture::setTextureOption(GLenum warp, GLint option)
+void Texture::setTextureOption(GLenum parameter, GLint option)
 {
-    switch (warp) {
-        case GL_TEXTURE_WRAP_S:
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, option);
-            break;
-        case GL_TEXTURE_WRAP_T:
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, option);
-            break;
-        case GL_TEXTURE_MIN_FILTER:
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, option);
-            break;
-        case GL_TEXTURE_MAG_FILTER:
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, option);
-            break;
-        default:
-            std::cout << "Failed to load option" << std::endl;
-    }
+    glTexParameteri(GL_TEXTURE_2D, parameter, option);
 }
 
 void Texture::setTextureData(const char* filePath, GLint type) {
@@ -51,7 +35,16 @@ void Texture::setTextureData(const char* filePath, GLint type) {
     stbi_image_free(data);
 }
 
-unsigned int Texture::getTextureId() {
+void Texture::bind(unsigned int slot)const {
+    glActiveTexture(GL_TEXTURE0 + slot);
+    glBindTexture(GL_TEXTURE_2D, TEXTURE_ID);
+}
+
+unsigned int Texture::getTextureId() const {
     return TEXTURE_ID;
+}
+
+void Texture::deleteTexture() {
+    glDeleteTextures(1, &TEXTURE_ID);
 }
 

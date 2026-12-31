@@ -5,18 +5,20 @@
 
 class Texture
 {
-public:
+    private:
+        unsigned int TEXTURE_ID;
 
-    unsigned int TEXTURE_ID;
-    int WIDTH, HEIGHT, NR_CHANNELS;
+    public:
 
+        int WIDTH, HEIGHT, NR_CHANNELS;
 
-    Texture();
+        Texture();
 
-    void setTextureOption(GLenum warp, GLint option);
-    void setTextureData(const char* filePath, GLint type);
-    unsigned int getTextureId();
-
+        void setTextureOption(GLenum warp, GLint option);
+        void setTextureData(const char* filePath, GLint type);
+        void bind(unsigned int slot) const;
+        unsigned int getTextureId() const;
+        void deleteTexture();
 };
 
 #endif
