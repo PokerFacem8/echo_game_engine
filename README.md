@@ -7,7 +7,8 @@ A simple OpenGL game engine built with C++, GLFW, GLAD, GLM, and ImGui.
 - 3D rendering with OpenGL
 - Camera system with WASD movement and mouse look
 - Texture loading support
-- ImGui integration for debug UI
+- ImGui debug overlay (toggle with F1)
+- Mesh and GameObject system
 
 ## Prerequisites
 
@@ -20,11 +21,12 @@ A simple OpenGL game engine built with C++, GLFW, GLAD, GLM, and ImGui.
 
 ## Dependencies
 
-All dependencies are included in the repository:
+All dependencies are included in the repository under `external/`:
 - **GLAD** - OpenGL loader
 - **GLFW** - Windowing and input handling
 - **GLM** - Mathematics library for graphics
 - **ImGui** - Immediate mode GUI library
+- **stb** - Image loading (stb_image)
 
 ## Quick Start
 
@@ -39,10 +41,8 @@ cd echo_game_engine/EchoEngine
 
 **Windows (Visual Studio):**
 ```bash
-mkdir build
-cd build
-cmake ..
-cmake --build . --config Debug
+cmake -S . -B build
+cmake --build build --config Debug
 ```
 
 ### Run the Application
@@ -56,6 +56,7 @@ cmake --build . --config Debug
 
 - **W/A/S/D** - Move camera forward/left/backward/right
 - **Mouse** - Look around (first-person camera)
+- **F1** - Toggle ImGui debug overlay
 - **ESC** - Exit application
 
 ## Project Structure
@@ -63,23 +64,32 @@ cmake --build . --config Debug
 ```
 echo_game_engine/
 ├── EchoEngine/
-│   ├── CMakeLists.txt          # Build configuration
-│   ├── src/                    # Source code
-│   │   ├── main.cpp           # Entry point
-│   │   ├── window.cpp/h       # Window management
-│   │   ├── shader.cpp/h       # Shader handling
-│   │   ├── texture.cpp/h      # Texture loading
-│   │   ├── camera.h           # Camera system
-│   │   ├── assets/            # Textures and resources
-│   │   └── shaders/           # GLSL shaders
-│   ├── external/              # Third-party libraries
-│   │   ├── glad/              # OpenGL loader
-│   │   ├── glfw/              # Window library
-│   │   ├── glm/               # Math library
-│   │   └── imgui/             # GUI library
-│   └── build/                 # Build output (generated)
-├── .vscode/                   # VS Code configuration
-└── README.md                  # This file
+│   ├── CMakeLists.txt              # Build configuration
+│   ├── src/
+│   │   ├── main.cpp                # Entry point
+│   │   ├── assets/                 # Textures
+│   │   │   ├── container.jpg
+│   │   │   └── awesomeface.png
+│   │   └── renderer/
+│   │       ├── core/               # Core engine systems
+│   │       │   ├── window.cpp/h    # Window, input, ImGui lifecycle
+│   │       │   └── camera.h        # First-person camera
+│   │       ├── shaders/            # Shader source and GLSL files
+│   │       │   ├── shader.cpp/h
+│   │       │   ├── vertexShader.txt
+│   │       │   └── fragmentShader.txt
+│   │       ├── mesh.cpp/h          # Mesh geometry
+│   │       ├── texture.cpp/h       # Texture loading
+│   │       └── game_object.h       # GameObject definition
+│   ├── external/                   # Third-party libraries
+│   │   ├── glad/                   # OpenGL loader
+│   │   ├── glfw/                   # Window library
+│   │   ├── glm/                    # Math library
+│   │   ├── imgui/                  # GUI library
+│   │   └── stb/                    # stb_image
+│   └── build/                      # Build output (generated)
+├── .vscode/                        # VS Code configuration
+└── README.md
 ```
 
 ## Building from Source
@@ -92,18 +102,8 @@ echo_game_engine/
 
 ### Build Configuration
 
-The project uses CMake for cross-platform builds. Key configurations:
-
-- **Debug build:** `cmake --build . --config Debug`
-- **Release build:** `cmake --build . --config Release`
-
-### Customization
-
-Edit `CMakeLists.txt` to:
-- Change compiler flags
-- Add new source files
-- Modify output directories
-- Configure dependencies
+- **Debug build:** `cmake --build build --config Debug`
+- **Release build:** `cmake --build build --config Release`
 
 ## License
 
