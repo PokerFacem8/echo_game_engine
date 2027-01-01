@@ -41,18 +41,19 @@ target_include_directories(imgui PUBLIC
 # Source files
 set(SOURCES
     src/main.cpp
-    src/shader.cpp
-    src/texture.cpp
-    src/window.cpp
-    src/mesh.cpp
+    src/renderer/shaders/shader.cpp
+    src/renderer/texture.cpp
+    src/renderer/core/window.cpp
+    src/renderer/mesh.cpp
 )
 
 set(HEADERS
-    src/camera.h
-    src/shader.h
-    src/texture.h
-    src/window.h
-    src/stb_image.h
+    src/renderer/core/camera.h
+    src/renderer/core/window.h
+    src/renderer/shaders/shader.h
+    src/renderer/texture.h
+    src/renderer/mesh.h
+    src/renderer/game_object.h
 )
 
 # Executable
@@ -87,19 +88,21 @@ endif()
 
 # Copy shader files to build directory
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        $<TARGET_FILE_DIR:${PROJECT_NAME}>/shaders
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_SOURCE_DIR}/src/shaders/vertexShader.txt
+        ${CMAKE_SOURCE_DIR}/src/renderer/shaders/vertexShader.txt
         $<TARGET_FILE_DIR:${PROJECT_NAME}>/shaders/vertexShader.txt
-)
-
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${CMAKE_SOURCE_DIR}/src/shaders/fragmentShader.txt
+        ${CMAKE_SOURCE_DIR}/src/renderer/shaders/fragmentShader.txt
         $<TARGET_FILE_DIR:${PROJECT_NAME}>/shaders/fragmentShader.txt
+    COMMENT "Copying shaders..."
 )
 
-# Copy texture files if they exist
+# Copy texture files
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_SOURCE_DIR}/src/assets/container.jpg
         $<TARGET_FILE_DIR:${PROJECT_NAME}>/assets/container.jpg

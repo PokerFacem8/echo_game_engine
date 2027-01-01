@@ -2,9 +2,9 @@
 #define GAME_OBJECT_H
 
 #include <glm/glm.hpp>
-#include "mesh.h"
-#include "texture.h"
-
+#include <renderer/mesh.h>
+#include <renderer/texture.h>
+    
 class GameObject {
     public:
         Mesh* mesh;

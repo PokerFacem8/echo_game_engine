@@ -4,7 +4,7 @@
 #include <glm/glm.hpp>
 #include <string>
 #include <vector>
-#include <shader.h>
+#include <renderer/shaders/shader.h>
 
 struct Vertex {
     glm::vec3 Position;

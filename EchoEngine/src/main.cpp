@@ -1,18 +1,15 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <window.h>
-#include <shader.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <camera.h>
-#include <texture.h>
-#include <imgui.h>
-#include <imgui_impl_glfw.h>
-#include <imgui_impl_opengl3.h>
-#include <mesh.h>
-#include <game_object.h>
+#include <renderer/core/window.h>
+#include <renderer/core/camera.h>
+#include <renderer/shaders/shader.h>
+#include <renderer/texture.h>
+#include <renderer/mesh.h>
+#include <renderer/game_object.h>
 
 
 
@@ -25,18 +22,6 @@ int main(int argc, char** argv) {
 
     //Create Window 
     Window window = Window();
-
-    // Initialize ImGui AFTER creating window and OpenGL context
-    IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
-        
-    // Setup ImGui style
-    ImGui::StyleColorsDark();
-    
-    // Setup Platform/Renderer backends
-    ImGui_ImplGlfw_InitForOpenGL(window.getWindow(), true);
-    ImGui_ImplOpenGL3_Init("#version 330");
-
 
     // set up vertex data (and buffer(s)) and configure vertex attributes
     // ------------------------------------------------------------------
@@ -152,20 +137,11 @@ int main(int argc, char** argv) {
         //Input
         window.processInput();
 
-        // Start ImGui frame
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplGlfw_NewFrame();
-        ImGui::NewFrame();
+        // ImGui frame / Load main menu
+        window.beginImGuiFrame();
+        window.loadMainMenu();
 
-        // Create ImGui windows
-        if (window.imguiVisible) {
-            ImGui::Begin("Debug Info");
-            ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
-            ImGui::Text("OpenGL Version: %s", glGetString(GL_VERSION));
-            ImGui::Text("Renderer: %s", glGetString(GL_RENDERER));
-            ImGui::Text("Vendor: %s", glGetString(GL_VENDOR));
-            ImGui::End();
-        }
+
 
         //Rendering Commands
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //Set the color that opengl will use to clear the color buffer
@@ -209,8 +185,7 @@ int main(int argc, char** argv) {
         }
 
         // Render ImGui (do this LAST, after your 3D rendering)
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+        window.endImGuiFrame();
 
         // glfw: swap buffers and poll IO events(keys pressed / released, mouse moved etc.)
         // -------------------------------------------------------------------------------
@@ -218,15 +193,10 @@ int main(int argc, char** argv) {
         glfwPollEvents(); //Check if some event is triggered
         //Note: The glClearColor function is a state-setting function and glClear is a state-using function in that it uses the current state to retrieve the clearing color from.
 
-
-
-
     }
 
     // Cleanup ImGui
-    ImGui_ImplOpenGL3_Shutdown();
-    ImGui_ImplGlfw_Shutdown();
-    ImGui::DestroyContext();
+    window.destroyImGui();
 
     // Delete shader and mesh resources
     texture1.deleteTexture();
