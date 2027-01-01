@@ -170,11 +170,7 @@ void Window::endImGuiFrame() {
 void Window::loadMainMenu() {
     if (this->imguiVisible) {
         ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
-        ImGui::Begin("Debug Info", nullptr, ImGuiWindowFlags_NoMove |
-                                         ImGuiWindowFlags_NoResize |
-                                         ImGuiWindowFlags_AlwaysAutoResize |
-                                         ImGuiWindowFlags_NoCollapse |
-                                         ImGuiWindowFlags_NoSavedSettings);
+        ImGui::Begin("Debug Info", nullptr, ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
         ImGui::Text("Application average %.1f FPS", ImGui::GetIO().Framerate);
         ImGui::Text("OpenGL Version: %s", glGetString(GL_VERSION));
         ImGui::Text("Renderer: %s", glGetString(GL_RENDERER));
