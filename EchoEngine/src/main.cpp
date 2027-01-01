@@ -1,0 +1,203 @@
+#include <iostream>
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <renderer/core/window.h>
+#include <renderer/core/camera.h>
+#include <renderer/shaders/shader.h>
+#include <renderer/texture.h>
+#include <renderer/mesh.h>
+#include <renderer/game_object.h>
+
+
+int main(int argc, char** argv) {
+
+    //Create Window 
+    Window window = Window();
+
+    // set up vertex data (and buffer(s)) and configure vertex attributes
+    // ------------------------------------------------------------------
+
+    float vertices[] = {
+        -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, //Pos/Text
+         0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
+         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
+
+        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+         0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
+        -0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+
+        -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+        -0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+        -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+
+         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+         0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+
+        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
+         0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+         0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
+
+        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
+        -0.5f,  0.5f,  0.5f,  0.0f, 0.0f,
+        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f
+    };
+
+    std::vector<Vertex> cube;
+    for (int i = 0; i < sizeof(vertices) / sizeof(float); i += 5)
+    {
+        Vertex v;
+
+        // Position
+        v.Position = glm::vec3(
+            vertices[i + 0],
+            vertices[i + 1],
+            vertices[i + 2]
+        );
+
+        // Missing normals → set zero for now
+        v.Normal = glm::vec3(0.0f, 0.0f, 0.0f);
+
+        // Texture coordinates
+        v.TexCoords = glm::vec2(
+            vertices[i + 3],
+            vertices[i + 4]
+        );
+
+        cube.push_back(v);
+    }
+
+
+
+    
+
+
+    //TEXTURES 1
+    Texture texture1 = Texture();
+    texture1.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
+    texture1.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
+    texture1.setTextureOption(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    texture1.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    texture1.setTextureData("assets/container.jpg", GL_RGB);
+
+    //TEXTURES 2
+    Texture texture2 = Texture();
+    texture2.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
+    texture2.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
+    texture2.setTextureOption(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    texture2.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    texture2.setTextureData("assets/awesomeface.png", GL_RGBA);
+
+  
+    Mesh cubeMesh = Mesh(cube, std::vector<unsigned int>());
+    
+    Shader shaderProgramYellow("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
+
+    // Initialize game objects
+    std::vector<GameObject> gameObjects;
+    for (unsigned int i = 0; i < 1000; i++) {
+        GameObject obj;
+        obj.mesh = &cubeMesh;
+        obj.texture = (i % 2 == 0) ? &texture1 : &texture2;
+        obj.position = glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50);
+        gameObjects.push_back(obj);
+    }
+
+    //Game Loop
+    while (!glfwWindowShouldClose(window.getWindow()))
+    {
+   
+        //Input
+        window.processInput();
+
+        // ImGui frame / Load main menu
+        window.beginImGuiFrame();
+        window.loadMainMenu();
+
+
+
+        //Rendering Commands
+        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //Set the color that opengl will use to clear the color buffer
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //Clear the color buffer
+
+        // make sure to initialize matrix to identity matrix first
+        glm::mat4 view = glm::mat4(1.0f);
+        glm::mat4 projection = glm::mat4(1.0f);
+
+        //Camera / View / Projection setup
+        view = window.getCamera().GetViewMatrix();
+        projection = glm::perspective(glm::radians(45.0f), window.getAspectRatio(), 0.1f, 100.0f);
+
+        //User Shader Program
+        shaderProgramYellow.use();
+        shaderProgramYellow.setFloat("mixValue", sin(glfwGetTime()));
+        shaderProgramYellow.setInt("ourTexture", 0);
+        shaderProgramYellow.setInt("ourTexture2", 1);
+        shaderProgramYellow.setMat4("view", view);
+        shaderProgramYellow.setMat4("projection", projection);
+
+        for (unsigned int i = 0; i < gameObjects.size(); i++)
+        {
+            GameObject& obj = gameObjects[i];
+
+
+            glm::mat4 model = glm::mat4(1.0f);
+            model = glm::translate(model, obj.position);
+            if (i % 3 == 0) {
+                model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 0.3f, 0.5f));
+            }
+            shaderProgramYellow.setMat4("model", model);
+
+            // Bind textures for this object if needed
+            obj.texture->bind(0);
+            //glActiveTexture(GL_TEXTURE1);
+            //glBindTexture(GL_TEXTURE_2D, texture2.getTextureId());
+
+
+            obj.mesh->Draw();
+        }
+
+        // Render ImGui (do this LAST, after your 3D rendering)
+        window.endImGuiFrame();
+
+        // glfw: swap buffers and poll IO events(keys pressed / released, mouse moved etc.)
+        // -------------------------------------------------------------------------------
+        glfwSwapBuffers(window.getWindow()); //Swap the front and back buffers
+        glfwPollEvents(); //Check if some event is triggered
+        //Note: The glClearColor function is a state-setting function and glClear is a state-using function in that it uses the current state to retrieve the clearing color from.
+
+    }
+
+    // Cleanup ImGui
+    window.destroyImGui();
+
+    // Delete shader and mesh resources
+    texture1.deleteTexture();
+    texture2.deleteTexture();
+    shaderProgramYellow.deleteShader();
+    cubeMesh.deleteMesh();
+
+    glfwTerminate(); //Clean all GLFW allocated resources
+    return 0;
+}

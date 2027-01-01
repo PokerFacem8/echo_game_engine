@@ -1,5 +1,3 @@
-EchoEngine/Demo/
-EchoEngine/Debug/
-EchoEngine/x64/
-EchoEngine/.vs/
-.vs/
+EchoEngine/build/*
+.DS_Store
+
