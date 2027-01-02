@@ -45,6 +45,7 @@ set(SOURCES
     src/renderer/texture.cpp
     src/renderer/core/window.cpp
     src/renderer/mesh.cpp
+    src/renderer/renderer.cpp
 )
 
 set(HEADERS
@@ -54,6 +55,8 @@ set(HEADERS
     src/renderer/texture.h
     src/renderer/mesh.h
     src/renderer/game_object.h
+    src/renderer/renderer.h
+    src/renderer/scene.h
 )
 
 # Executable

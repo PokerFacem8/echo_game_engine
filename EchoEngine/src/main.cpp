@@ -64,6 +64,47 @@ int main(int argc, char** argv) {
         -0.5f,  0.5f, -0.5f,  0.0f, 1.0f
     };
 
+    float prismVertices[] = {
+        // Position (X, Y, Z)       // Texture (U, V)
+
+        // Front triangle
+        -0.5f, -0.5f,  0.5f,       0.0f, 0.0f,
+        0.5f, -0.5f,  0.5f,       1.0f, 0.0f,
+        0.0f,  0.5f,  0.5f,       0.5f, 1.0f,
+
+        // Back triangle
+        -0.5f, -0.5f, -0.5f,       0.0f, 0.0f,
+        0.0f,  0.5f, -0.5f,       0.5f, 1.0f,
+        0.5f, -0.5f, -0.5f,       1.0f, 0.0f,
+
+        // Bottom face
+        -0.5f, -0.5f, -0.5f,       0.0f, 0.0f,
+        0.5f, -0.5f, -0.5f,       1.0f, 0.0f,
+        0.5f, -0.5f,  0.5f,       1.0f, 1.0f,
+
+        0.5f, -0.5f,  0.5f,       1.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,       0.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,       0.0f, 0.0f,
+
+        // Right face
+        0.5f, -0.5f, -0.5f,       0.0f, 0.0f,
+        0.0f,  0.5f, -0.5f,       1.0f, 0.0f,
+        0.0f,  0.5f,  0.5f,       1.0f, 1.0f,
+
+        0.0f,  0.5f,  0.5f,       1.0f, 1.0f,
+        0.5f, -0.5f,  0.5f,       0.0f, 1.0f,
+        0.5f, -0.5f, -0.5f,       0.0f, 0.0f,
+
+        // Left face
+        0.0f,  0.5f, -0.5f,       0.0f, 0.0f,
+        -0.5f, -0.5f, -0.5f,       1.0f, 0.0f,
+        -0.5f, -0.5f,  0.5f,       1.0f, 1.0f,
+
+        -0.5f, -0.5f,  0.5f,       1.0f, 1.0f,
+        0.0f,  0.5f,  0.5f,       0.0f, 1.0f,
+        0.0f,  0.5f, -0.5f,       0.0f, 0.0f
+    };
+
     std::vector<Vertex> cube;
     for (int i = 0; i < sizeof(vertices) / sizeof(float); i += 5)
     {
@@ -88,9 +129,33 @@ int main(int argc, char** argv) {
         cube.push_back(v);
     }
 
+    std::vector<Vertex> prism;
+    for (int i = 0; i < sizeof(prismVertices) / sizeof(float); i += 5)
+    {
+        Vertex v;
+
+        // Position
+        v.Position = glm::vec3(
+            prismVertices[i + 0],
+            prismVertices[i + 1],
+            prismVertices[i + 2]
+        );
+
+        // Missing normals → set zero for now
+        v.Normal = glm::vec3(0.0f, 0.0f, 0.0f);
+
+        // Texture coordinates
+        v.TexCoords = glm::vec2(
+            prismVertices[i + 3],
+            prismVertices[i + 4]
+        );
+
+        prism.push_back(v);
+    }
 
 
-    //TEXTURES 1
+
+    //TEXTURES 1 & 2
     Texture texture1 = Texture();
     texture1.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
     texture1.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -98,18 +163,35 @@ int main(int argc, char** argv) {
     texture1.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     texture1.setTextureData("assets/container.jpg", GL_RGB);
 
+    Texture texture2 = Texture();
+    texture2.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
+    texture2.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
+    texture2.setTextureOption(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    texture2.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    texture2.setTextureData("assets/awesomeface.png", GL_RGBA);
+
+    // Create Meshes
     Mesh cubeMesh = Mesh(cube, std::vector<unsigned int>());
+    Mesh prismMesh = Mesh(prism, std::vector<unsigned int>());
 
     //Load Shaders
     Shader shaderProgram("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
 
-    
     // Initialize game objects
     std::vector<GameObject> gameObjects;
-    for (unsigned int i = 0; i < 1000; i++) {
+    for (unsigned int i = 0; i < 10000; i++) {
         GameObject obj = GameObject(i, "GameObject");
         obj.setMesh(&cubeMesh);
         obj.setTexture(&texture1);
+        obj.setPosition(glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50));
+        obj.setShader(&shaderProgram);
+        gameObjects.push_back(obj);
+    }
+
+    for (unsigned int i = 0; i < 10000; i++) {
+        GameObject obj = GameObject(i + 1000, "PrismObject");
+        obj.setMesh(&prismMesh);
+        obj.setTexture(&texture2);
         obj.setPosition(glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50));
         obj.setShader(&shaderProgram);
         gameObjects.push_back(obj);
@@ -152,8 +234,10 @@ int main(int argc, char** argv) {
 
     // Delete shader and mesh resources
     texture1.deleteTexture();
+    texture2.deleteTexture();
     shaderProgram.deleteShader();
     cubeMesh.deleteMesh();
+    prismMesh.deleteMesh();
 
     glfwTerminate(); //Clean all GLFW allocated resources
     return 0;

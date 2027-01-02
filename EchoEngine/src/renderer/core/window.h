@@ -3,6 +3,7 @@
 #define window_H
 
 #include <glad/glad.h> // include glad to get all the required OpenGL headers
+#include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <renderer/core/camera.h>
