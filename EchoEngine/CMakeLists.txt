@@ -20,6 +20,10 @@ elseif(APPLE)
     set(GLFW_LIBRARY ${CMAKE_SOURCE_DIR}/external/glfw/lib-macos-arm64/libglfw3.a)
 endif()
 
+# Assimp
+set(ASSIMP_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/external/assimp/include)
+set(ASSIMP_LIBRARY ${CMAKE_SOURCE_DIR}/external/assimp/lib/libassimp.a)
+
 
 # IMGUI
 add_library(imgui STATIC
@@ -59,6 +63,7 @@ set(HEADERS
     src/renderer/scene.h
 )
 
+
 # Executable
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
 
@@ -67,6 +72,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/src
     ${CMAKE_SOURCE_DIR}/external
     ${GLFW_INCLUDE_DIR}
+    ${ASSIMP_INCLUDE_DIR}
 )
 
 # Link libraries - Platform specific
@@ -75,6 +81,7 @@ if(WIN32)
         glad
         ${GLFW_LIBRARY}
         imgui
+        ${ASSIMP_LIBRARY}
         opengl32
     )
 elseif(APPLE)
@@ -82,6 +89,7 @@ elseif(APPLE)
         glad
         ${GLFW_LIBRARY}
         imgui
+        ${ASSIMP_LIBRARY}
         "-framework OpenGL"
         "-framework Cocoa"
         "-framework IOKit"

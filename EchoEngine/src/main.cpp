@@ -1,4 +1,5 @@
 #include <iostream>
+#include <assimp/version.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -13,6 +14,11 @@
 #include <renderer/renderer.h>
 
 int main(int argc, char** argv) {
+
+    std::cout << "Assimp version: "
+              << aiGetVersionMajor() << "."
+              << aiGetVersionMinor() << "."
+              << aiGetVersionPatch() << "\n";
 
     //Create Window 
     Window window = Window();
@@ -179,7 +185,7 @@ int main(int argc, char** argv) {
 
     // Initialize game objects
     std::vector<GameObject> gameObjects;
-    for (unsigned int i = 0; i < 10000; i++) {
+    for (unsigned int i = 0; i < 1000; i++) {
         GameObject obj = GameObject(i, "GameObject");
         obj.setMesh(&cubeMesh);
         obj.setTexture(&texture1);
@@ -188,7 +194,7 @@ int main(int argc, char** argv) {
         gameObjects.push_back(obj);
     }
 
-    for (unsigned int i = 0; i < 10000; i++) {
+    for (unsigned int i = 0; i < 1000; i++) {
         GameObject obj = GameObject(i + 1000, "PrismObject");
         obj.setMesh(&prismMesh);
         obj.setTexture(&texture2);
