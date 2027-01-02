@@ -1,14 +1,16 @@
 # Echo Game Engine
 
-A simple OpenGL game engine built with C++, GLFW, GLAD, GLM, and ImGui.
+A simple OpenGL game engine built with C++, GLFW, GLAD, GLM, ImGui, and Assimp.
 
 ## Features
 
 - 3D rendering with OpenGL
 - Camera system with WASD movement and mouse look
 - Texture loading support
+- 3D model loading via Assimp (OBJ, FBX, GLTF, and more)
 - ImGui debug overlay (toggle with F1)
 - Mesh and GameObject system
+- Scene management
 
 ## Prerequisites
 
@@ -27,6 +29,7 @@ All dependencies are included in the repository under `external/`:
 - **GLM** - Mathematics library for graphics
 - **ImGui** - Immediate mode GUI library
 - **stb** - Image loading (stb_image)
+- **Assimp** - 3D model importing (pre-built, v6.0.6)
 
 ## Quick Start
 
@@ -80,13 +83,18 @@ echo_game_engine/
 │   │       │   └── fragmentShader.txt
 │   │       ├── mesh.cpp/h          # Mesh geometry
 │   │       ├── texture.cpp/h       # Texture loading
+│   │       ├── renderer.cpp/h      # Rendering pipeline
+│   │       ├── scene.h             # Scene container
 │   │       └── game_object.h       # GameObject definition
 │   ├── external/                   # Third-party libraries
 │   │   ├── glad/                   # OpenGL loader
 │   │   ├── glfw/                   # Window library
 │   │   ├── glm/                    # Math library
 │   │   ├── imgui/                  # GUI library
-│   │   └── stb/                    # stb_image
+│   │   ├── stb/                    # stb_image
+│   │   └── assimp/                 # 3D model importer (pre-built)
+│   │       ├── include/assimp/     # Public headers
+│   │       └── lib/                # libassimp.a
 │   └── build/                      # Build output (generated)
 ├── .vscode/                        # VS Code configuration
 └── README.md
@@ -117,3 +125,4 @@ Built with:
 - [GLM](https://github.com/g-truc/glm) - Mathematics
 - [ImGui](https://github.com/ocornut/imgui) - GUI system
 - [stb_image](https://github.com/nothings/stb) - Image loading
+- [Assimp](https://github.com/assimp/assimp) - 3D model importing
