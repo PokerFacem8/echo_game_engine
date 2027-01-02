@@ -7,7 +7,7 @@
 
 Texture::Texture()
 {
-    glGenTextures(1, &TEXTURE_ID);
+    glGenTextures(0, &TEXTURE_ID);
     WIDTH = 0;
     HEIGHT = 0;
     NR_CHANNELS = 0;

@@ -10,7 +10,7 @@
 #include <renderer/texture.h>
 #include <renderer/mesh.h>
 #include <renderer/game_object.h>
-
+#include <renderer/renderer.h>
 
 
 
@@ -96,9 +96,6 @@ int main(int argc, char** argv) {
 
 
 
-    
-
-
     //TEXTURES 1
     Texture texture1 = Texture();
     texture1.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -107,28 +104,25 @@ int main(int argc, char** argv) {
     texture1.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     texture1.setTextureData("assets/container.jpg", GL_RGB);
 
-    //TEXTURES 2
-    Texture texture2 = Texture();
-    texture2.setTextureOption(GL_TEXTURE_WRAP_S, GL_REPEAT);
-    texture2.setTextureOption(GL_TEXTURE_WRAP_T, GL_REPEAT);
-    texture2.setTextureOption(GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    texture2.setTextureOption(GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    texture2.setTextureData("assets/awesomeface.png", GL_RGBA);
-
-  
     Mesh cubeMesh = Mesh(cube, std::vector<unsigned int>());
-    
-    Shader shaderProgramYellow("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
 
+    //Load Shaders
+    Shader shaderProgram("shaders/vertexShader.txt", "shaders/fragmentShader.txt");
+
+    
     // Initialize game objects
     std::vector<GameObject> gameObjects;
     for (unsigned int i = 0; i < 1000; i++) {
-        GameObject obj;
-        obj.mesh = &cubeMesh;
-        obj.texture = (i % 2 == 0) ? &texture1 : &texture2;
-        obj.position = glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50);
+        GameObject obj = GameObject(i, "GameObject");
+        obj.setMesh(&cubeMesh);
+        obj.setTexture(&texture1);
+        obj.setPosition(glm::vec3(rand() % 100 - 50, rand() % 100 - 50, rand() % 100 - 50));
+        obj.setShader(&shaderProgram);
         gameObjects.push_back(obj);
     }
+
+    Scene scene = Scene(0, "MainScene");
+    scene.setGameObjects(gameObjects);
 
     //Game Loop
     while (!glfwWindowShouldClose(window.getWindow()))
@@ -141,48 +135,12 @@ int main(int argc, char** argv) {
         window.beginImGuiFrame();
         window.loadMainMenu();
 
+        // Renderer
+        Renderer renderer = Renderer(window);
+        renderer.initialize();
 
-
-        //Rendering Commands
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f); //Set the color that opengl will use to clear the color buffer
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); //Clear the color buffer
-
-        // make sure to initialize matrix to identity matrix first
-        glm::mat4 view = glm::mat4(1.0f);
-        glm::mat4 projection = glm::mat4(1.0f);
-
-        //Camera / View / Projection setup
-        view = window.getCamera().GetViewMatrix();
-        projection = glm::perspective(glm::radians(45.0f), window.getAspectRatio(), 0.1f, 100.0f);
-
-        //User Shader Program
-        shaderProgramYellow.use();
-        shaderProgramYellow.setFloat("mixValue", sin(glfwGetTime()));
-        shaderProgramYellow.setInt("ourTexture", 0);
-        shaderProgramYellow.setInt("ourTexture2", 1);
-        shaderProgramYellow.setMat4("view", view);
-        shaderProgramYellow.setMat4("projection", projection);
-
-        for (unsigned int i = 0; i < gameObjects.size(); i++)
-        {
-            GameObject& obj = gameObjects[i];
-
-
-            glm::mat4 model = glm::mat4(1.0f);
-            model = glm::translate(model, obj.position);
-            if (i % 3 == 0) {
-                model = glm::rotate(model, (float)glfwGetTime(), glm::vec3(1.0f, 0.3f, 0.5f));
-            }
-            shaderProgramYellow.setMat4("model", model);
-
-            // Bind textures for this object if needed
-            obj.texture->bind(0);
-            //glActiveTexture(GL_TEXTURE1);
-            //glBindTexture(GL_TEXTURE_2D, texture2.getTextureId());
-
-
-            obj.mesh->Draw();
-        }
+        // Render the scene
+        renderer.render(scene);
 
         // Render ImGui (do this LAST, after your 3D rendering)
         window.endImGuiFrame();
@@ -200,8 +158,7 @@ int main(int argc, char** argv) {
 
     // Delete shader and mesh resources
     texture1.deleteTexture();
-    texture2.deleteTexture();
-    shaderProgramYellow.deleteShader();
+    shaderProgram.deleteShader();
     cubeMesh.deleteMesh();
 
     glfwTerminate(); //Clean all GLFW allocated resources
