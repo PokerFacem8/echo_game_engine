@@ -12,12 +12,6 @@
 #include <renderer/game_object.h>
 #include <renderer/renderer.h>
 
-
-
-
-
-
-
 int main(int argc, char** argv) {
 
     //Create Window 
@@ -164,5 +158,3 @@ int main(int argc, char** argv) {
     glfwTerminate(); //Clean all GLFW allocated resources
     return 0;
 }
-
-
